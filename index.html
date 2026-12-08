@@ -1,0 +1,358 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>จำลองสุ่มอิสระ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap">
+<style>
+/* Layout: one centred column of raised cards. A large result card with a glossy inset meter leads,
+   followed by settings, six number cards, then the table and chart.
+   Look: soft sage-and-stone surfaces lit from the top left, so every layer has a highlight edge and a soft shadow. */
+:root{
+  --bg-a:#eef1eb;--bg-b:#dde3db;
+  --card-a:#fdfdfa;--card-b:#eef1ea;
+  --well:#e4e9e2;--ink:#24312d;--mute:#6b7872;--line:#d6ddd5;
+  --accent:#6d9185;--accent-d:#3d6256;--accent-s:#d5e3dd;--on:#ffffff;
+  --sh:rgba(36,60,50,.30);--sh-s:rgba(36,60,50,.10);--sh-in:rgba(36,60,50,.22);--hl:rgba(255,255,255,.95);
+  --font:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;--display:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg-a:#1b2321;--bg-b:#111715;
+  --card-a:#27312e;--card-b:#1d2523;
+  --well:#141a18;--ink:#e9efec;--mute:#97a49e;--line:#33403b;
+  --accent:#86ab9f;--accent-d:#b1d3c8;--accent-s:#2c3d38;--on:#10201b;
+  --sh:rgba(0,0,0,.55);--sh-s:rgba(0,0,0,.3);--sh-in:rgba(0,0,0,.55);--hl:rgba(255,255,255,.07);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg-a:#1b2321;--bg-b:#111715;
+  --card-a:#27312e;--card-b:#1d2523;
+  --well:#141a18;--ink:#e9efec;--mute:#97a49e;--line:#33403b;
+  --accent:#86ab9f;--accent-d:#b1d3c8;--accent-s:#2c3d38;--on:#10201b;
+  --sh:rgba(0,0,0,.55);--sh-s:rgba(0,0,0,.3);--sh-in:rgba(0,0,0,.55);--hl:rgba(255,255,255,.07);color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background-color:var(--bg-b);
+  background-image:radial-gradient(ellipse 70% 40% at 15% 0%,var(--bg-a),transparent 70%),radial-gradient(ellipse 60% 40% at 100% 100%,var(--bg-a),transparent 70%);
+  background-repeat:no-repeat;color:var(--ink);font:400 16px/1.65 var(--font);
+  padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;display:grid;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;margin:0 0 -2px 6px;font:600 14px var(--font);letter-spacing:.08em;color:var(--mute)}
+.brand i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--card-a),var(--accent) 60%);box-shadow:0 2px 4px var(--sh),inset 0 -1px 2px rgba(0,0,0,.15)}
+h2{font:600 17px/1.35 var(--font);margin:0 0 14px;text-wrap:balance}
+
+/* raised surfaces */
+.card{background:linear-gradient(150deg,var(--card-a),var(--card-b));border-radius:30px;padding:24px;min-width:0;
+  box-shadow:inset 0 1px 0 var(--hl),0 1px 2px var(--sh-s),0 22px 40px -22px var(--sh)}
+
+/* result */
+.hero{padding:30px 26px 28px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-40% -20% auto auto;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--accent-s),transparent 70%);opacity:.7;pointer-events:none}
+.hero>*{position:relative}
+.kicker{color:var(--mute);font-size:15px}
+.big{font:500 clamp(76px,22vw,128px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin:14px 0 6px;color:var(--accent-d);text-shadow:0 1px 0 var(--hl),0 10px 22px var(--sh-s)}
+.big small{font:400 .3em var(--font);color:var(--mute);margin-left:6px;letter-spacing:0;text-shadow:none}
+.meter{margin:18px auto 0;max-width:460px}
+.track{height:20px;border-radius:999px;background:var(--well);padding:3px;box-shadow:inset 0 3px 6px var(--sh-in),0 1px 0 var(--hl)}
+.track i{display:block;height:100%;min-width:14px;border-radius:999px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent) 55%,var(--accent-d));box-shadow:0 3px 6px -1px var(--sh),inset 0 1px 0 rgba(255,255,255,.45);transition:width .25s}
+.ticks{display:flex;justify-content:space-between;margin-top:8px;font:500 12px var(--font);color:var(--mute);font-variant-numeric:tabular-nums}
+
+/* settings */
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}}
+.fields label,.lab{display:block;font-weight:500;font-size:14px;line-height:1.4;color:var(--mute)}
+.fields .full{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chips button{padding:6px 16px;font:500 14px var(--font);color:var(--ink);border:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,var(--card-a),var(--card-b));box-shadow:inset 0 1px 0 var(--hl),0 1px 2px var(--sh-s),0 5px 10px -4px var(--sh);transition:transform .1s,box-shadow .1s}
+.chips button:active{transform:translateY(1px);box-shadow:inset 0 2px 4px var(--sh-in)}
+input[type=number],select{display:block;width:100%;margin-top:6px;padding:11px 18px;font:500 16px var(--font);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--well);border:0;border-radius:18px;box-shadow:inset 0 2px 5px var(--sh-in),0 1px 0 var(--hl)}
+select{appearance:none;-webkit-appearance:none;padding-right:40px;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 17px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+input:focus-visible,select:focus-visible,button:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.warn{grid-column:1/-1;font-size:13px;color:var(--accent-d);margin:0}
+.sep{height:2px;margin:20px 0;border-radius:2px;background:var(--line);box-shadow:0 1px 0 var(--hl)}
+.sl{display:grid;gap:8px}
+.sl .row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sl output{font:500 32px/1.1 var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.sl output small{font:400 15px var(--font);color:var(--mute);margin-left:6px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:2px 0}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:999px;background:var(--well);box-shadow:inset 0 2px 4px var(--sh-in),0 1px 0 var(--hl)}
+input[type=range]::-moz-range-track{height:12px;border-radius:999px;background:var(--well);box-shadow:inset 0 2px 4px var(--sh-in),0 1px 0 var(--hl)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-8px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,var(--card-a),var(--accent) 120%);box-shadow:0 5px 10px -2px var(--sh),0 1px 2px var(--sh-s),inset 0 1px 0 var(--hl)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,var(--card-a),var(--accent) 120%);box-shadow:0 5px 10px -2px var(--sh),0 1px 2px var(--sh-s)}
+
+/* number cards */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{background:linear-gradient(150deg,var(--card-a),var(--card-b));border-radius:24px;padding:18px 22px;min-width:0;display:flex;flex-direction:column;gap:4px;
+  box-shadow:inset 0 1px 0 var(--hl),0 1px 2px var(--sh-s),0 16px 28px -18px var(--sh)}
+@media (max-width:520px){.tiles{gap:10px}.tile{padding:14px 16px;border-radius:20px}.tile b{font-size:24px}.tile span{font-size:13px}}
+.tile span{font-size:14px;color:var(--mute);line-height:1.45}
+.tile b{font:600 26px/1.25 var(--display);font-variant-numeric:tabular-nums}
+.tile small{font-size:13px;color:var(--mute)}
+.f{font-size:12px;line-height:1.55;color:var(--mute);margin:6px 0 0;font-variant-numeric:tabular-nums}
+.f sup{font-size:.75em;line-height:0}
+.tile .f{margin:auto 0 0;padding-top:8px;border-top:1px dashed var(--line)}
+.hero .f{margin-top:16px;font-size:13px}
+
+/* segmented switch */
+.toolbar{justify-self:center;display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--well);box-shadow:inset 0 2px 5px var(--sh-in),0 1px 0 var(--hl)}
+.toolbar label{cursor:pointer}
+.toolbar input{position:absolute;opacity:0;pointer-events:none}
+.toolbar span{display:block;padding:8px 20px;border-radius:999px;font-weight:500;font-size:14px;color:var(--mute);transition:background .15s,color .15s}
+.toolbar input:checked+span{color:var(--ink);background:linear-gradient(180deg,var(--card-a),var(--card-b));box-shadow:inset 0 1px 0 var(--hl),0 1px 2px var(--sh-s),0 5px 10px -3px var(--sh)}
+.toolbar input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+
+/* table */
+.scroll{overflow-x:auto;border-radius:20px}
+.tbl{background:var(--well);border-radius:20px;padding:6px;box-shadow:inset 0 2px 5px var(--sh-in),0 1px 0 var(--hl)}
+table{width:100%;border-collapse:separate;border-spacing:0 4px;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:10px 16px;text-align:right;white-space:nowrap}
+th{font-weight:500;color:var(--mute);font-size:13px;padding-block:6px}
+th:first-child,td:first-child{text-align:left}
+td{background:linear-gradient(180deg,var(--card-a),var(--card-b))}
+td:first-child{border-radius:14px 0 0 14px}td:last-child{border-radius:0 14px 14px 0}
+td small{color:var(--mute);font-size:12px;margin-left:6px}
+tr.cur td{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 72%,#fff),var(--accent));color:var(--on);font-weight:600}
+tr.cur td small{color:var(--on);opacity:.85}
+tr.cur td{box-shadow:0 6px 12px -6px var(--sh)}
+@media (max-width:520px){th,td{padding:10px 8px;font-size:14px}.card{padding:20px 16px}.tbl{padding:4px}}
+
+/* chart */
+.plot{background:var(--well);border-radius:22px;padding:14px 10px 6px;box-shadow:inset 0 2px 5px var(--sh-in),0 1px 0 var(--hl)}
+.chart{position:relative;min-width:0}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .base{stroke:var(--mute);stroke-width:1;opacity:.5}
+.chart .ax{fill:var(--mute);font:12px var(--font);font-variant-numeric:tabular-nums}
+.chart .lab{fill:var(--ink);font:600 12px var(--font)}
+.chart .s1{stroke:var(--accent-d);fill:none;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 4px 4px var(--sh))}
+.chart .dot{fill:var(--card-a);stroke:var(--accent-d);stroke-width:4;filter:drop-shadow(0 3px 3px var(--sh))}
+.chart .vm{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 4}
+.chart .hov{stroke:var(--mute);stroke-width:1}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg-b);border-radius:14px;padding:7px 12px;font-size:13px;line-height:1.5;white-space:nowrap;z-index:2;box-shadow:0 8px 16px -6px var(--sh)}
+.cap{font-size:14px;color:var(--mute);margin:12px 4px 0}
+.note{font-size:14px;color:var(--mute);margin:4px 8px 0}
+.note b{color:var(--ink);font-weight:600}
+.note+.note{margin-top:0}
+@media (prefers-reduced-motion:reduce){.track i,.toolbar span,.chips button{transition:none}}
+</style>
+
+<div class="wrap">
+<p class="brand"><i></i>จำลองการสุ่มแบบอิสระ</p>
+
+<section class="card hero" aria-live="polite">
+  <div class="kicker" id="kick"></div>
+  <div class="big" id="big"></div>
+  <div class="meter">
+    <div class="track"><i id="meter" style="width:0%"></i></div>
+    <div class="ticks" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+  </div>
+  <p class="f" id="fhero"></p>
+</section>
+
+<section class="card" aria-label="ตั้งค่าการสุ่ม">
+  <div class="chips" id="chips" aria-label="ตัวอย่างโอกาสจากเล่ม">
+    <button type="button" data-p="0.3">0.3%</button>
+    <button type="button" data-p="0.6">0.6%</button>
+    <button type="button" data-p="1">1%</button>
+    <button type="button" data-p="10">10%</button>
+  </div>
+  <div class="fields">
+    <label class="full">โอกาสได้เป้าหมายต่อครั้ง p (%)
+      <input id="p" type="number" inputmode="decimal" min="0.001" max="99.999" step="any" value="1"></label>
+    <label class="full">วิธีกำหนดราคาการสุ่ม
+      <select id="pm"><option value="direct">ใส่ค่าสุ่มต่อครั้งเป็นบาทโดยตรง</option><option value="coupon">คำนวณจากคูปอง</option></select></label>
+    <label class="full" data-pm="direct">ค่าสุ่มต่อครั้ง c (บาท)
+      <input id="c" type="number" inputmode="decimal" min="0" step="any" value="50"></label>
+    <label data-pm="coupon">คูปองที่ใช้ต่อการสุ่ม 1 ครั้ง
+      <input id="u" type="number" inputmode="decimal" min="0" step="any" value="15"></label>
+    <label data-pm="coupon">ราคาต่อคูปอง (บาท)
+      <input id="P" type="number" inputmode="decimal" min="0" step="any" value="1"></label>
+    <p class="f full" data-pm="coupon" id="fc" style="grid-column:1/-1"></p>
+    <p class="warn" id="warn" hidden></p>
+  </div>
+  <div class="sep"></div>
+  <div class="sl">
+    <div class="row"><span class="lab">จำนวนครั้งที่สุ่ม n</span><output id="nout" for="ns n">100<small>ครั้ง</small></output></div>
+    <input id="ns" type="range" min="1" max="300" step="1" value="100" aria-label="เลื่อนจำนวนครั้งที่สุ่ม">
+    <label class="lab">พิมพ์จำนวนครั้งเอง
+      <input id="n" type="number" inputmode="numeric" min="1" step="1" value="100"></label>
+  </div>
+</section>
+
+<div class="tiles" id="tiles" aria-live="polite"></div>
+
+<div class="toolbar" id="toolbar" role="group" aria-label="เลือกส่วนที่จะแสดง">
+  <label><input type="checkbox" data-t="ms" checked><span>ตารางโอกาส</span></label>
+  <label><input type="checkbox" data-t="ch1" checked><span>กราฟโอกาสสะสม</span></label>
+</div>
+
+<section class="card" id="sec-ms">
+  <h2>ต้องสุ่มกี่ครั้งถึงจะมั่นใจ</h2>
+  <div class="tbl"><div class="scroll"><table id="ms"></table></div></div>
+  <p class="cap">แถวที่ไฮไลต์คือระดับสูงสุดที่จำนวนครั้งตอนนี้ไปถึงแล้ว</p>
+  <p class="f" id="fms"></p>
+</section>
+
+<section class="card" id="sec-ch1">
+  <h2>โอกาสสะสมตามจำนวนครั้งที่สุ่ม</h2>
+  <div class="plot"><div class="chart" id="ch1"></div></div>
+  <p class="cap">แตะหรือคลิกที่กราฟเพื่อย้ายจุดไปยังจำนวนครั้งนั้น</p>
+  <p class="f" id="fch"></p>
+</section>
+
+<p class="note"><b>สุ่มอิสระคืออะไร</b> การสุ่มแต่ละครั้งไม่ขึ้นกับครั้งก่อน โอกาสได้ในแต่ละครั้งคงเดิมเสมอ (เล่ม หน้า 5, 7) ค่าเฉลี่ยอย่างเดียวไม่พอสำหรับวางแผนงบ เพราะมัธยฐานต่ำกว่าค่าเฉลี่ยและมีผู้เล่นส่วนหนึ่งต้องสุ่มเกินค่าเฉลี่ยมาก (เล่ม หน้า 20, 29) ผลคำนวณนี้อยู่ภายใต้สมมติฐานว่าทุกครั้งเป็นอิสระ ไม่ได้ทดสอบกับการสุ่มจริงในเกม (เล่ม หน้า 27)</p>
+<p class="note"><b>ที่มาของสูตร</b> สูตรทุกตัวมาจากโครงงานคณิตศาสตร์ เรื่อง "การพัฒนาแบบจำลองความน่าจะเป็นและเครื่องมือจำลองเพื่อวิเคราะห์ระบบสุ่มกาชา" โรงเรียนบัวแก้วเกษร ปีการศึกษา 2569 หมายเลขหน้าคือเลขหน้าที่พิมพ์ในเล่ม</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>Number(x).toLocaleString('th-TH',{maximumFractionDigits:d,minimumFractionDigits:d});
+const baht=x=>'฿'+fmt(x,x<100&&x%1?2:0);
+const pf=x=>{const v=x*100;if(x>=1)return'100%';if(v>=99.995)return'99.99%';if(v===0)return'0%';if(v>=10)return v.toFixed(1)+'%';if(v>=1)return v.toFixed(2)+'%';return v.toFixed(3)+'%'};
+
+/* ---------- formulas from the project book (geometric distribution, section 3.2.1) ---------- */
+/* P(X = n) = (1 - p)^(n-1) * p   (book p.10) */
+const pFirst=(n,p)=>p>=1?(n===1?1:0):Math.exp((n-1)*Math.log1p(-p))*p;
+/* F(n) = P(X <= n) = 1 - (1 - p)^n   (book p.10) */
+const F=(n,p)=>p>=1?1:-Math.expm1(n*Math.log1p(-p));
+/* P(X > n) = (1 - p)^n   (book p.5, p.15) */
+const Sv=(n,p)=>p>=1?0:Math.exp(n*Math.log1p(-p));
+/* E[X] = 1/p   (book p.10) */
+const mean=p=>1/p;
+/* n = ceil( ln(1 - b) / ln(1 - p) )   (book p.10-11) */
+const pct=(b,p)=>p>=1?1:Math.max(1,Math.ceil(Math.log(1-b)/Math.log1p(-p)-1e-9));
+
+function niceStep(max,target){
+  const raw=max/target,mag=Math.pow(10,Math.floor(Math.log10(raw))),r=raw/mag;
+  return(r<=1?1:r<=2?2:r<=5?5:10)*mag;
+}
+const niceCeil=x=>{const s=niceStep(x,4);return Math.ceil(x/s)*s};
+
+/* ---------- state ---------- */
+const S={};
+function read(){
+  const w=[];
+  let p=parseFloat($('p').value);
+  if(!(p>0)){p=1;w.push('ใส่โอกาสเป็นตัวเลขมากกว่า 0 ตอนนี้ใช้ 1%')}
+  if(p<0.001){p=0.001;w.push('โอกาสต่ำสุดที่คำนวณได้คือ 0.001%')}
+  if(p>99.999){p=99.999;w.push('เล่มกำหนดให้ 0 < p < 1 จึงใช้ได้ไม่เกิน 99.999%')}
+  let n=Math.round(parseFloat($('n').value));
+  if(!(n>=1)){n=1}
+  if(n>10000000){n=10000000;w.push('จำนวนครั้งสูงสุดที่คำนวณได้คือ 10,000,000')}
+  const pm=$('pm').value;
+  const num=(id,def)=>{const v=parseFloat($(id).value);return v>=0?v:def};
+  S.p=p/100;S.n=n;S.mode=pm;
+  S.u=num('u',0);S.P=num('P',0);
+  S.c=pm==='direct'?num('c',0):S.u*S.P;
+  $('warn').hidden=!w.length;$('warn').textContent=w.join(' · ');
+}
+
+/* ---------- show / hide ---------- */
+const VIS={ms:true,ch1:true};
+try{const saved=JSON.parse(localStorage.getItem('sim-vis')||'{}');for(const key in VIS)if(typeof saved[key]==='boolean')VIS[key]=saved[key]}catch(e){}
+function applyVis(){
+  $('sec-ms').hidden=!VIS.ms;$('sec-ch1').hidden=!VIS.ch1;
+  document.querySelectorAll('#toolbar input').forEach(el=>{el.checked=VIS[el.dataset.t]});
+}
+
+/* ---------- chart ---------- */
+const W=640,H=270,L=46,R=14,T=14,B=34;
+let curve=null;
+function drawCurve(n99){
+  const xmax=Math.max(n99,S.n,10)*1.04;
+  const iw=W-L-R,ih=H-T-B,px=v=>L+v/xmax*iw,py=q=>T+(1-q)*ih;
+  const N=160;let d='';
+  for(let i=0;i<=N;i++){const n=Math.round(xmax*i/N),q=n<1?0:F(n,S.p);d+=(i?'L':'M')+px(n).toFixed(1)+' '+py(q).toFixed(1)}
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟโอกาสสะสมตามจำนวนครั้งที่สุ่ม"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent)" stop-opacity=".5"/><stop offset="1" style="stop-color:var(--accent)" stop-opacity="0"/></linearGradient></defs>`;
+  [0,.25,.5,.75,1].forEach(q=>{s+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${py(q)}" y2="${py(q)}"/><text class="ax" x="${L-6}" y="${py(q)+4}" text-anchor="end">${q*100}%</text>`});
+  const st=niceStep(xmax,5);
+  for(let v=0;v<=xmax;v+=st)s+=`<text class="ax" x="${px(v)}" y="${H-14}" text-anchor="middle">${fmt(v)}</text>`;
+  s+=`<text class="ax" x="${W-R}" y="${H-1}" text-anchor="end">จำนวนครั้งที่สุ่ม</text>`;
+  s+=`<path d="${d}L${px(xmax).toFixed(1)} ${py(0)}L${px(0)} ${py(0)}Z" fill="url(#ga)"/><path class="s1" d="${d}"/>`;
+  s+=`<line class="base" x1="${L}" x2="${W-R}" y1="${py(0)}" y2="${py(0)}"/>`;
+  const q0=F(S.n,S.p);
+  if(S.n<=xmax){
+    const x=px(S.n),right=x>W*0.65;
+    s+=`<line class="vm" x1="${x}" x2="${x}" y1="${T}" y2="${py(0)}"/><circle class="dot" cx="${x}" cy="${py(q0)}" r="7"/>`;
+    s+=`<text class="lab" x="${x+(right?-10:10)}" y="${T+12}" text-anchor="${right?'end':'start'}">${fmt(S.n)} ครั้ง · ${pf(q0)}</text>`;
+  }
+  s+=`<line class="hov" id="hl" x1="0" x2="0" y1="${T}" y2="${py(0)}" visibility="hidden"/><circle class="dot" id="hd" cx="0" cy="0" r="5" visibility="hidden"/></svg><div class="tip" id="tip" hidden></div>`;
+  $('ch1').innerHTML=s;
+  curve={xmax,px,py,iw};
+}
+function curveEvent(e,commit){
+  if(!curve)return;
+  const svg=$('ch1').querySelector('svg'),r=svg.getBoundingClientRect();
+  if(!r.width)return;
+  const sx=(e.clientX-r.left)/r.width*W;
+  let v=Math.round((sx-L)/curve.iw*curve.xmax);v=Math.max(1,Math.min(Math.round(curve.xmax),v));
+  if(commit){$('n').value=v;render();return}
+  const q=F(v,S.p),x=curve.px(v),y=curve.py(q);
+  const hl=$('hl'),hd=$('hd'),tip=$('tip');
+  hl.setAttribute('x1',x);hl.setAttribute('x2',x);hl.setAttribute('visibility','visible');
+  hd.setAttribute('cx',x);hd.setAttribute('cy',y);hd.setAttribute('visibility','visible');
+  tip.hidden=false;tip.innerHTML=`สุ่ม ${fmt(v)} ครั้ง<br>โอกาส ${pf(q)} · ${baht(v*S.c)}`;
+  const pxl=x/W*r.width,tw=tip.offsetWidth;
+  tip.style.left=Math.max(0,Math.min(r.width-tw,pxl-tw/2))+'px';
+}
+function bindCurve(){
+  const el=$('ch1');
+  el.addEventListener('pointermove',e=>curveEvent(e,false));
+  el.addEventListener('pointerleave',()=>{const h=$('hl');if(h){h.setAttribute('visibility','hidden');$('hd').setAttribute('visibility','hidden');$('tip').hidden=true}});
+  el.addEventListener('click',e=>curveEvent(e,true));
+}
+
+/* ---------- render ---------- */
+function render(){
+  read();
+  const {p,n,c}=S;
+  const q=F(n,p),ex=mean(p);
+  const n99=pct(0.99,p);
+  const smax=Math.max(50,niceCeil(n99*1.15));
+  $('ns').max=smax;$('ns').value=Math.min(n,smax);
+  $('nout').innerHTML=fmt(n)+'<small>ครั้ง</small>';
+  $('kick').textContent=`สุ่ม ${fmt(n)} ครั้ง โอกาสได้เป้าหมายอย่างน้อย 1 ครั้ง`;
+  $('big').innerHTML=pf(q).replace('%','')+'<small>%</small>';
+  $('meter').style.width=(q*100)+'%';
+  $('fhero').innerHTML='สูตรจากเล่ม (หน้า 10): F(n) = P(X ≤ n) = 1 − (1 − p)<sup>n</sup><br>n = จำนวนครั้งที่สุ่ม · p = โอกาสได้เป้าหมายต่อครั้ง · X = จำนวนครั้งที่สุ่มจนได้เป้าหมายเป็นครั้งแรก';
+  $('fc').innerHTML=`ค่าสุ่มต่อครั้ง c = คูปองต่อครั้ง × ราคาต่อคูปอง = ${fmt(S.u,2)} × ${fmt(S.P,2)} = <b>${baht(c)}</b> (เล่ม หน้า 27)`;
+
+  const med=pct(0.5,p);
+  $('tiles').innerHTML=
+    `<div class="tile"><span>ค่าใช้จ่ายสุ่ม ${fmt(n)} ครั้ง</span><b>${baht(n*c)}</b><p class="f">n × c เมื่อ c = ค่าสุ่มต่อครั้ง (เล่ม หน้า 25, 27)</p></div>`+
+    `<div class="tile"><span>โอกาสที่สุ่ม ${fmt(n)} ครั้งแล้วยังไม่ได้เลย</span><b>${pf(Sv(n,p))}</b><p class="f">P(X &gt; n) = (1 − p)<sup>n</sup> (เล่ม หน้า 5, 15)</p></div>`+
+    `<div class="tile"><span>ค่าเฉลี่ยที่ต้องสุ่ม</span><b>${fmt(ex,ex<10?2:ex<1000?2:0)} ครั้ง</b><small>ราว ${baht(c*ex)}</small><p class="f">E[X] = 1/p (เล่ม หน้า 10)<br>ค่าใช้จ่ายเฉลี่ย E[C] = c · E[X] = c/p (เล่ม หน้า 14)</p></div>`+
+    `<div class="tile"><span>มัธยฐาน (ผู้เล่นครึ่งหนึ่งได้ภายใน)</span><b>${fmt(med)} ครั้ง</b><small>ราว ${baht(med*c)}</small><p class="f">n = ⌈ ln(1 − b) / ln(1 − p) ⌉ เมื่อ b = 0.5 (เล่ม หน้า 10–11)</p></div>`+
+    `<div class="tile"><span>โอกาสที่ต้องสุ่มเกินค่าเฉลี่ย (${fmt(Math.round(ex))} ครั้ง)</span><b>${pf(Sv(Math.round(ex),p))}</b><p class="f">(1 − p)<sup>n</sup> เมื่อ n = E[X] = 1/p ปัดเป็นจำนวนเต็ม (เล่ม หน้า 20)</p></div>`+
+    `<div class="tile"><span>โอกาสได้เป็นครั้งแรกที่ครั้งที่ ${fmt(n)}</span><b>${pf(pFirst(n,p))}</b><p class="f">P(X = n) = (1 − p)<sup>n−1</sup> · p (เล่ม หน้า 10)</p></div>`;
+
+  const bs=[.25,.5,.75,.9,.95,.99];
+  const rows=bs.map(b=>({b,n:pct(b,p)}));
+  let curIdx=-1;rows.forEach((r,i)=>{if(n>=r.n)curIdx=i});
+  $('ms').innerHTML=`<thead><tr><th>โอกาสได้เป้าหมาย</th><th>สุ่มอย่างน้อย (ครั้ง)</th><th>ค่าใช้จ่าย</th></tr></thead><tbody>`+
+    rows.map((r,i)=>`<tr${i===curIdx?' class="cur"':''}><td>${Math.round(r.b*100)}%${r.b===.5?'<small>มัธยฐาน</small>':''}</td><td>${fmt(r.n)}</td><td>${baht(r.n*c)}</td></tr>`).join('')+`</tbody>`;
+  $('fms').innerHTML='จำนวนครั้ง: n = ⌈ ln(1 − b) / ln(1 − p) ⌉ เมื่อ b = ระดับโอกาสที่ต้องการ (เล่ม หน้า 10–11) · ค่าใช้จ่าย = n × c (เล่ม หน้า 25, 27)';
+  $('fch').innerHTML='ทุกจุดบนเส้นคำนวณจาก F(n) = P(X ≤ n) = 1 − (1 − p)<sup>n</sup> (เล่ม หน้า 10)';
+
+  drawCurve(n99);
+  applyVis();
+}
+
+/* ---------- wiring ---------- */
+function syncMode(){
+  document.querySelectorAll('[data-pm]').forEach(el=>{el.hidden=el.dataset.pm!==$('pm').value});
+}
+['p','n','c','P','u'].forEach(id=>$(id).addEventListener('input',render));
+$('pm').addEventListener('change',()=>{syncMode();render()});
+$('ns').addEventListener('input',()=>{$('n').value=$('ns').value;render()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){$('p').value=b.dataset.p;render()}});
+$('toolbar').addEventListener('change',e=>{
+  const t=e.target.dataset&&e.target.dataset.t;if(!t)return;
+  VIS[t]=e.target.checked;
+  try{localStorage.setItem('sim-vis',JSON.stringify(VIS))}catch(err){}
+  applyVis();
+});
+bindCurve();
+syncMode();
+render();
+</script>
+
+</body></html>
